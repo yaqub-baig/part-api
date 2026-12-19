@@ -11,8 +11,10 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import java.nio.file.AccessDeniedException;
 import java.util.stream.Collectors;
@@ -151,6 +153,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<GenericResponse> handleUpstreamUnavailable(UpstreamUnavailableException ex) {
         log.warn ( "Upstream unavailable: {}", ex.getMessage ( ) );
         return buildResponse ( HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage ( ) );
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<GenericResponse> handleNoRoute(NoResourceFoundException ex, HttpServletRequest request) {
+        String msg = "No endpoint " + request.getMethod ( ) + " " + request.getRequestURI ( );
+        log.warn ( msg );
+        return buildResponse ( HttpStatus.NOT_FOUND, msg );
     }
 
     @ExceptionHandler(Exception.class)
